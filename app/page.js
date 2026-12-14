@@ -62,14 +62,14 @@ const content = {
     title: "Projects",
     intro: "Three projects that represent my current level best:",
     featured: {
-      name: "Boared",
+      name: "Chörblidle",
       summary:
-        "Board game website with chess, nine men's morris and connect four, playable locally in multiplayer or against bots.",
+        "Daily price guessing game with real Migros products: everyone gets the same item each day and guesses its price in francs, plus an endless mode with points and a highscore.",
       detailsHref: null,
       detailsLabel: "Open project page",
-      projectHref: "https://boared-eight.vercel.app/",
+      projectHref: "https://choerblidle.vercel.app/",
       projectLabel: "Play Now",
-      backendHref: "https://github.com/im24a-wulkana/Boared",
+      backendHref: "https://github.com/im24a-wulkana/choerblidle",
       backendLabel: "View on GitHub",
     },
     fourth: {
