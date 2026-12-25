@@ -1,6 +1,6 @@
 # aaron-wulkan.ch
 
-Personal portfolio of Aaron Wulkan, IMS student in Zürich. One page: projects, shop, about, skills and contact.
+Personal portfolio of Aaron Wulkan, IMS student in Zürich. One page: about, skills, projects, interests and contact.
 
 **Live:** https://www.aaron-wulkan.ch
 
@@ -21,7 +21,7 @@ Open http://localhost:3000. Other commands: `npm run build`, `npm run lint`.
 
 ## Environment variables
 
-All optional. Without them, the League of Legends and music line is hidden. Put them in `.env.local`, which is not committed.
+All optional. Without them, the League of Legends and music cards are hidden. Put them in `.env.local`, which is not committed.
 
 | Name | Used for |
 | --- | --- |
