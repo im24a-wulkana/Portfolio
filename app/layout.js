@@ -1,28 +1,20 @@
-import { Inter, Roboto } from "next/font/google";
+import { Schibsted_Grotesk } from "next/font/google";
 import "./globals.css";
 
-const inter = Inter({
+const schibsted = Schibsted_Grotesk({
   subsets: ["latin"],
-  variable: "--font-inter",
-});
-
-const roboto = Roboto({
-  weight: ["300", "400", "500"],
-  subsets: ["latin"],
-  variable: "--font-roboto",
+  variable: "--font-schibsted",
 });
 
 export const metadata = {
   title: "Aaron Wulkan | IMS student and developer in Zürich",
-  description: "IMS student in Zürich building tools for the secondhand fashion market. Looking for an internship from 2027.",
+  description: "IMS student and developer in Zürich. Looking for an internship from 2027.",
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${inter.variable} ${roboto.variable}`}>
-      <body className="antialiased">
-        {children}
-      </body>
+    <html lang="en" className={schibsted.variable}>
+      <body>{children}</body>
     </html>
   );
 }

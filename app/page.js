@@ -1,475 +1,108 @@
-  "use client";
+import Image from "next/image";
+import { contact, minisIntro, nav, profile, projects, skills, store } from "./content";
+import LiveStats from "./LiveStats";
+import Project, { ExternalLink } from "./Project";
+import ChoerblidleMini from "./minis/ChoerblidleMini";
+import OneRailMini from "./minis/OneRailMini";
+import PortfolioMini from "./minis/PortfolioMini";
+import RampawsMini from "./minis/RampawsMini";
+import VitrineMini from "./minis/VitrineMini";
 
-import Link from "next/link";
-import { useState, useEffect } from "react";
+// Rebuild once a day so the year in the footer stays right
+export const revalidate = 86400;
 
-const content = {
-  nav: { profile: "Profile", work: "Skills", projects: "Projects", interests: "Interests", contact: "Contact" },
-  hero: {
-    title: "Aaron Wulkan",
-    subtitle: "Full Stack Developer | Creative Problem Solver",
-  },
-  profile: {
-    title: "About me",
-    p1: "Hey! I'm Aaron, a 17-year-old developer from Männedorf, Switzerland. I attend IMS Hottingen Zürich and I'm passionate about building cool web applications and solving problems with code.",
-    p2: "I speak German (C2) and English (C1), and I'm constantly learning new technologies. When I'm not coding, I'm exploring new frameworks and experimenting with full-stack development. I love collaborating on projects and creating things that actually matter.",
-  },
-  work: {
-    title: "Skills",
-    categories: [
-      {
-        name: "Languages",
-        items: [
-          { name: "TypeScript", icon: "typescript" },
-          { name: "JavaScript", icon: "javascript" },
-          { name: "Python", icon: "python" },
-          { name: "Java", icon: "openjdk" },
-        ],
-      },
-      {
-        name: "Frameworks",
-        items: [
-          { name: "Next.js", icon: "nextdotjs" },
-          { name: "React", icon: "react" },
-          { name: "Tailwind CSS", icon: "tailwindcss" },
-          { name: "Flask", icon: "flask" },
-        ],
-      },
-      {
-        name: "Databases",
-        items: [
-          { name: "MySQL", icon: "mysql" },
-          { name: "PostgreSQL", icon: "postgresql" },
-          { name: "MongoDB", icon: "mongodb" },
-        ],
-      },
-      {
-        name: "Tools",
-        items: [
-          { name: "Git & GitHub", icon: "github" },
-          { name: "Docker", icon: "docker" },
-          { name: "Vercel", icon: "vercel" },
-          { name: "Neon", icon: "neon" },
-        ],
-      },
-      {
-        name: "Certificates",
-        items: ["Abacus Anwender 2026", "Hackathon 2026"],
-      },
-    ],
-  },
-  projects: {
-    title: "Projects",
-    intro: "Three projects that represent my current level best:",
-    featured: {
-      name: "Chörblidle",
-      summary:
-        "Daily price guessing game with real Migros products: everyone gets the same item each day and guesses its price in francs, plus an endless mode with points and a highscore.",
-      detailsHref: null,
-      detailsLabel: "Open project page",
-      projectHref: "https://choerblidle.vercel.app/",
-      projectLabel: "Play Now",
-      backendHref: "https://github.com/im24a-wulkana/choerblidle",
-      backendLabel: "View on GitHub",
-    },
-    fourth: {
-      name: "OneRail",
-      summary:
-        "Second-hand search engine that queries 5 selling platforms at once and sorts every listing into a single, price-ordered feed, with more platforms on the way.",
-      detailsHref: null,
-      detailsLabel: "Open project page",
-      projectHref: "https://onerail-six.vercel.app",
-      projectLabel: "Live Demo",
-      backendHref: "https://github.com/im24a-wulkana/OneRail",
-      backendLabel: "View on GitHub",
-    },
-    vitrine: {
-      name: "Vitrine",
-      summary:
-        "Wardrobe and resale profit tracker that shows what each piece cost, what it sold for and what platform fees took, as an installable mobile-first web app.",
-      projectHref: "https://vitrine-livid-rho.vercel.app",
-      projectLabel: "Live Demo",
-      backendHref: "https://github.com/im24a-wulkana/Vitrine",
-      backendLabel: "View on GitHub",
-    },
-    third: {
-      name: "Trackworks",
-      summary: "Online multiplayer racing game where you build your own track with obstacles first and then race against friends.",
-      detailsHref: null,
-      detailsLabel: "Open project page",
-      backendHref: "https://github.com/im24a-mendolag/trackworks",
-      backendLabel: "View on GitHub",
-    },
-  },
-  contact: {
-    title: "Contact",
-    text: "If you want to discuss a school project or small idea, feel free to send a quick email.",
-    copyAction: "Copy",
-    copied: "Copied!",
-    copyFailed: "Copy failed",
-  },
-  footer: "Aaron Wulkan",
-};
-
-const storePieces = [
-  {
-    file: "glitter-jeans.jpg",
-    label: 'Dior Homme AW05 "In The Morning" Glitter Jeans',
-    href: "https://www.instagram.com/p/DZ0fX5LiCCK/",
-  },
-  {
-    file: "leopard-jacket.jpg",
-    label: 'Saint Laurent SS16 "Surf Sound" Leopard Contrast Panel Leather Jacket',
-    href: "https://www.instagram.com/p/DbL1xFVCFkl/",
-  },
-  {
-    file: "suede-boots.jpg",
-    label: 'Dior AW07 "Navigate" Dark Brown Suede Boots',
-    href: "https://www.instagram.com/p/DaN84OQCJih/",
-  },
-];
-
+// Sections with data-map show up on the page map in the Portfolio preview
 export default function Home() {
-  const [isCopyMenuOpen, setIsCopyMenuOpen] = useState(false);
-  const [copyFeedback, setCopyFeedback] = useState("");
-  const [lolStats, setLolStats] = useState(null);
-  const [musicStats, setMusicStats] = useState(null);
-  const t = content;
-  const currentYear = new Date().getFullYear();
-  const emailAddress = "aaronwulkan.dev@gmail.com";
-
-  useEffect(() => {
-    const fetchLolStats = async () => {
-      try {
-        const res = await fetch("/api/lol-stats");
-        if (res.ok) setLolStats(await res.json());
-      } catch (error) {
-        console.error("Error:", error);
-      }
-    };
-
-    fetchLolStats();
-  }, []);
-
-  useEffect(() => {
-    const fetchMusicStats = async () => {
-      try {
-        const res = await fetch("/api/music-stats");
-        if (res.ok) setMusicStats(await res.json());
-      } catch (error) {
-        console.error("Error:", error);
-      }
-    };
-
-    fetchMusicStats();
-  }, []);
-
-  async function handleCopyEmail() {
-    try {
-      await navigator.clipboard.writeText(emailAddress);
-      setCopyFeedback(t.contact.copied);
-      setIsCopyMenuOpen(false);
-    } catch {
-      setCopyFeedback(t.contact.copyFailed);
-    }
-
-    setTimeout(() => setCopyFeedback(""), 1800);
-  }
-
   return (
     <>
-      {/* Semantic top navigation for clearer hierarchy */}
-      <header className="site-header">
+      <header className="wrap" id="profile" data-map="Profile">
         <nav aria-label="Primary">
-          <div className="container nav-inner">
-            <ul>
-              <li><a href="#profile">{t.nav.profile}</a></li>
-              <li><a href="#skills">{t.nav.work}</a></li>
-              <li><a href="#projects">{t.nav.projects}</a></li>
-              <li><a href="#interests">{t.nav.interests}</a></li>
-              <li><a href="#contact">{t.nav.contact}</a></li>
-            </ul>
-          </div>
+          {nav.map((item) => (
+            <a key={item.href} href={item.href}>{item.label}</a>
+          ))}
         </nav>
+        <div className="hero">
+          <h1>{profile.name}</h1>
+          <p className="subtitle">{profile.subtitle}</p>
+          <article>
+            <h2>{profile.title}</h2>
+            <div className="about">
+              {profile.paragraphs.map((text) => (
+                <p key={text}>{text}</p>
+              ))}
+            </div>
+          </article>
+        </div>
       </header>
 
       <main>
-        <section className="hero" aria-labelledby="hero-title">
-          <div className="container section-grid">
-            <div className="hero-content">
-              <h1 id="hero-title">{t.hero.title}</h1>
-              <p className="hero-subtitle">{t.hero.subtitle}</p>
-            </div>
+        <div id="projects">
+          <h2 className="sr-only">Projects</h2>
+          <div className="wrap">
+            <p className="minis-intro">{minisIntro}</p>
           </div>
-        </section>
+          <Project project={projects.vitrine}><VitrineMini /></Project>
+          <Project project={projects.onerail}><OneRailMini /></Project>
+          <Project project={projects.rampaws}><RampawsMini /></Project>
+          <Project project={projects.choerblidle}><ChoerblidleMini /></Project>
+          <Project project={projects.portfolio}><PortfolioMini /></Project>
+        </div>
 
-        <section id="profile" aria-labelledby="profile-title">
-          <div className="container section-grid">
-            <div className="section-header">
-              <h2 id="profile-title">{t.profile.title}</h2>
-            </div>
-            <article className="surface text-block">
-              <p>{t.profile.p1}</p>
-              <p>{t.profile.p2}</p>
-            </article>
-          </div>
-        </section>
-
-        <section id="skills" aria-labelledby="work-title">
-          <div className="container section-grid">
-            <div className="section-header">
-              <h2 id="work-title">{t.work.title}</h2>
-            </div>
-            <div className="skills-categories">
-              {t.work.categories.map((category) => (
-                <div key={category.name} className="skill-category">
-                  <h3>{category.name}</h3>
-                  <div className="skill-tags">
-                    {category.items.map((item) => {
-                      const itemName = typeof item === 'string' ? item : item.name;
-                      const itemIcon = typeof item === 'string' ? null : item.icon;
-                      const isJava = itemIcon === 'openjdk';
-                      return (
-                        <span key={itemName} className="skill-tag">
-                          {itemIcon && !isJava && (
-                            <img
-                              src={`https://cdn.simpleicons.org/${itemIcon}/4A90E2`}
-                              alt={itemName}
-                              className="skill-icon"
-                            />
-                          )}
-                          {itemName}
-                        </span>
-                      );
-                    })}
-                  </div>
+        <section className="wrap" id="skills" data-map="Skills">
+          <div className="block">
+            <h2>Skills</h2>
+            <div className="skills">
+              {skills.map((group) => (
+                <div key={group.name}>
+                  <h3>{group.name}</h3>
+                  <ul>
+                    {group.items.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
                 </div>
               ))}
             </div>
           </div>
         </section>
 
-        <section id="projects" aria-labelledby="projects-title">
-          <div className="container section-grid">
-            <div className="section-header">
-              <h2 id="projects-title">{t.projects.title}</h2>
-              <p className="section-intro">{t.projects.intro}</p>
-            </div>
-
-            <div className="work-list">
-              <article className="surface">
-                <h3>{t.projects.vitrine.name}</h3>
-                <p>{t.projects.vitrine.summary}</p>
-                <div className="project-actions">
-                  <a href={t.projects.vitrine.projectHref} target="_blank" rel="noopener noreferrer" className="project-link">
-                    {t.projects.vitrine.projectLabel}
-                  </a>
-                  <a href={t.projects.vitrine.backendHref} target="_blank" rel="noopener noreferrer" className="project-link">
-                    {t.projects.vitrine.backendLabel}
-                  </a>
-                </div>
-              </article>
-              <article className="surface">
-                <h3>{t.projects.fourth.name}</h3>
-                <p>{t.projects.fourth.summary}</p>
-                <div className="project-actions">
-                  <a href={t.projects.fourth.projectHref} target="_blank" rel="noopener noreferrer" className="project-link">
-                    {t.projects.fourth.projectLabel}
-                  </a>
-                  <a href={t.projects.fourth.backendHref} target="_blank" rel="noopener noreferrer" className="project-link">
-                    {t.projects.fourth.backendLabel}
-                  </a>
-                </div>
-              </article>
-              <article className="surface">
-                <h3>{t.projects.third.name}</h3>
-                <p>{t.projects.third.summary}</p>
-                <div className="project-actions">
-                  {t.projects.third.detailsHref && (
-                    <Link href={t.projects.third.detailsHref} className="project-link">
-                      {t.projects.third.detailsLabel}
-                    </Link>
-                  )}
-                  {t.projects.third.backendHref && (
-                    <a href={t.projects.third.backendHref} target="_blank" rel="noopener noreferrer" className="project-link">
-                      {t.projects.third.backendLabel}
-                    </a>
-                  )}
-                </div>
-              </article>
-              <article className="surface">
-                <h3>{t.projects.featured.name}</h3>
-                <p>{t.projects.featured.summary}</p>
-                <div className="project-actions">
-                  {t.projects.featured.detailsHref && (
-                    <Link href={t.projects.featured.detailsHref} className="project-link">
-                      {t.projects.featured.detailsLabel}
-                    </Link>
-                  )}
-                  <a href={t.projects.featured.projectHref} target="_blank" rel="noopener noreferrer" className="project-link">
-                    {t.projects.featured.projectLabel}
-                  </a>
-                  {t.projects.featured.backendHref && (
-                    <a href={t.projects.featured.backendHref} target="_blank" rel="noopener noreferrer" className="project-link">
-                      {t.projects.featured.backendLabel}
-                    </a>
-                  )}
-                </div>
-              </article>
-              <article className="surface">
-                <h3>Portfolio</h3>
-                <p>Personal portfolio with projects and their GitHub repos, contact details and more.</p>
-                <div className="project-actions">
-                  <a href="https://github.com/im24a-wulkana/Portfolio" target="_blank" rel="noopener noreferrer" className="project-link">
-                    View on GitHub
-                  </a>
-                </div>
-              </article>
-            </div>
-          </div>
-        </section>
-
-        <section id="interests" aria-labelledby="interests-title">
-          <div className="container section-grid">
-            <div className="section-header">
-              <h2 id="interests-title">Interests</h2>
-            </div>
-            <div className="interests-grid">
-              {musicStats && (<article>
-                <h3>Music</h3>
-                <div className="music-stats">
-                    <div className="music-column">
-                      <span className="lol-stat-label">Top artists · 7 days</span>
-                      <ol className="music-list">
-                        {musicStats?.topArtists?.map((artist) => (
-                          <li key={artist.name}>
-                            <span className="music-name">{artist.name}</span>
-                            <span className="music-plays">{artist.plays} plays</span>
-                          </li>
-                        ))}
-                      </ol>
-                    </div>
-                    <div className="music-column">
-                      <span className="lol-stat-label">Top tracks · 7 days</span>
-                      <ol className="music-list">
-                        {musicStats?.topTracks?.map((track) => (
-                          <li key={`${track.artist}-${track.name}`}>
-                            {track.image && (
-                              <img src={track.image} alt="" className="music-art" />
-                            )}
-                            <span className="music-name">{track.name}</span>
-                            <span className="music-plays">{track.artist}</span>
-                          </li>
-                        ))}
-                      </ol>
-                    </div>
-                    <p className="lol-footnote">Live via Last.fm</p>
-                  </div>
-              </article>)}
-              {lolStats && (<article>
-                <h3>League of Legends</h3>
-                <div className="lol-stats">
-                    <div className="lol-stat-row">
-                      <div className="lol-stat">
-                        <span className="lol-stat-value">{lolStats?.rank}</span>
-                        <span className="lol-stat-label">
-                          {lolStats?.lp !== null ? `${lolStats?.lp} LP · Solo/Duo` : "Solo/Duo"}
-                        </span>
-                      </div>
-                      <div className="lol-stat">
-                        <span className="lol-stat-value">{lolStats?.winrate}</span>
-                        <span className="lol-stat-label">{lolStats?.wins}W / {lolStats?.losses}L</span>
-                      </div>
-                    </div>
-                    {lolStats?.topChampions?.length > 0 && (
-                      <div className="lol-champions">
-                        <span className="lol-stat-label">Most played</span>
-                        <div className="lol-champion-list">
-                          {lolStats.topChampions.map((champ) => (
-                            <span key={champ.id} className="lol-champion">
-                              {champ.iconUrl && (
-                                <img src={champ.iconUrl} alt="" className="lol-champion-icon" />
-                              )}
-                              {champ.name}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                    <p className="lol-footnote">Live via Riot API</p>
-                  </div>
-              </article>)}
-              <article>
-                <h3>Clothing Store</h3>
-                <p>International second-hand designer store run with 2 friends, with a selection of old Dior Homme, Saint Laurent Paris, Celine and more.</p>
-                <div className="store-grid">
-                  {storePieces.map((piece) => (
-                    <a
-                      key={piece.file}
-                      href={piece.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="store-piece"
-                    >
-                      <img src={`/store/${piece.file}`} alt={piece.label} />
-                      <span className="store-caption">{piece.label}</span>
-                    </a>
-                  ))}
-                </div>
-                <div className="project-actions">
-                  <a href="https://www.instagram.com/untilfourever" target="_blank" rel="noopener noreferrer" className="project-link">
-                    Visit Store
-                  </a>
-                </div>
-                <p className="lol-footnote store-footnote">Run through Instagram</p>
-              </article>
-            </div>
-          </div>
-        </section>
-
-        <section id="contact" aria-labelledby="contact-title">
-          <div className="container section-grid">
-            <div className="section-header">
-              <h2 id="contact-title">{t.contact.title}</h2>
-            </div>
-            <div className="surface contact-content">
-              <div className="contact-links">
-                <div className="email-copy-wrapper">
-                  {isCopyMenuOpen && (
-                    <button type="button" className="copy-popover" onClick={handleCopyEmail}>
-                      {t.contact.copyAction}
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    className="contact-link-button"
-                    onClick={() => {
-                      setIsCopyMenuOpen((prev) => !prev);
-                      setCopyFeedback("");
-                    }}
-                    aria-expanded={isCopyMenuOpen}
-                  >
-                    {emailAddress}
-                  </button>
-                  {copyFeedback && <span className="copy-feedback">{copyFeedback}</span>}
-                </div>
-                <a href="https://github.com/im24a-wulkana" target="_blank" rel="noopener noreferrer" className="contact-link-button">
-                  GitHub
-                </a>
-                <a href="https://www.linkedin.com/in/aaron-wulkan/" target="_blank" rel="noopener noreferrer" className="contact-link-button">
-                  LinkedIn
-                </a>
+        <section className="wrap" id="interests" data-map="Interests">
+          <div className="block">
+            <div className="store">
+              <div>
+                <h2>Interests</h2>
+                <h3>{store.title}</h3>
+                <p>{store.text}</p>
+                <ExternalLink href={store.href}>Visit Store</ExternalLink>
+                <p className="note">Run through Instagram</p>
               </div>
+              <div className="store-pieces">
+                {store.pieces.map((piece) => (
+                  <ExternalLink key={piece.src} href={piece.href}>
+                    <Image src={piece.src} alt="" width={1536} height={2048} sizes="(max-width: 560px) 110px, (max-width: 900px) 33vw, 230px" />
+                    <span>{piece.label}</span>
+                  </ExternalLink>
+                ))}
+              </div>
+            </div>
+            <LiveStats />
+          </div>
+        </section>
+
+        <section className="wrap" id="contact" data-map="Contact">
+          <div className="block">
+            <h2>Contact</h2>
+            <a className="mail" href={`mailto:${contact.email}`}>{contact.email}</a>
+            <div className="links">
+              {contact.links.map((link) => (
+                <ExternalLink key={link.href} href={link.href}>{link.label}</ExternalLink>
+              ))}
             </div>
           </div>
         </section>
       </main>
 
-      <footer>
-        <div className="container">
-          <p>© {currentYear} {t.footer}</p>
-        </div>
-      </footer>
+      <footer className="wrap">© {new Date().getFullYear()} {profile.name}</footer>
     </>
   );
 }

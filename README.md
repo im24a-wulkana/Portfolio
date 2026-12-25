@@ -1,6 +1,6 @@
 # aaron-wulkan.ch
 
-Personal portfolio of Aaron Wulkan, IMS student in Zürich. One page: about, skills, projects, interests and contact.
+Personal portfolio of Aaron Wulkan, IMS student in Zürich. One page: about, projects, skills, interests and contact. Each project comes with a small preview that can be played right on the page.
 
 **Live:** https://www.aaron-wulkan.ch
 
@@ -9,6 +9,17 @@ Personal portfolio of Aaron Wulkan, IMS student in Zürich. One page: about, ski
 - Next.js 16 (App Router) and React 19, plain JavaScript
 - Plain CSS, no UI library
 - Hosted on Vercel, deploys from `master`
+
+## Structure
+
+| Path | What it is |
+| --- | --- |
+| `app/content.js` | All texts and links |
+| `app/page.js`, `app/Project.js` | The page and the frame around each project |
+| `app/minis/` | The five small previews, one component each |
+| `app/LiveStats.js`, `app/api/` | League of Legends and music stats |
+| `public/minis/rampaws.js` | Built file for the Rampaws preview, loaded only when it scrolls near |
+| `tools/rampaws-mini/` | Source and build script of that file |
 
 ## Setup
 
