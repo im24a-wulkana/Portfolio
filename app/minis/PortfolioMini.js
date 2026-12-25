@@ -127,7 +127,7 @@ export default function PortfolioMini() {
           <button type="button" aria-pressed={outlines} onClick={() => setOutlines(!outlines)}>Outlines</button>
         </div>
         <p className="muted">
-          {inspecting ? "Point at anything on this page. Press Escape to stop." : "Turn on Inspect, then point at anything on this page."}
+          {inspecting ? "Point at or tap anything on this page. Stop with the button or Escape." : "Turn on Inspect, then point at or tap anything on this page."}
         </p>
         <dl className="page-facts">
           {page.facts.map(([label, value]) => (

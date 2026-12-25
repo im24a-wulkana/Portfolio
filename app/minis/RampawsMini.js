@@ -61,6 +61,7 @@ export default function RampawsMini() {
   const touchScreen = useMedia(TOUCH);
   const usesTouch = lastPointer ? lastPointer === "touch" : touchScreen;
 
+  const root = useRef(null);
   const arena = useRef(null);
   const canvas = useRef(null);
   const overlay = useRef(null);
@@ -179,6 +180,15 @@ export default function RampawsMini() {
     };
   }, []);
 
+  // Scoreboard, arena and special moves should all be on screen during a fight
+  useEffect(() => {
+    if (!playing) return;
+    const { top, bottom, height } = root.current.getBoundingClientRect();
+    if (top < 0 || bottom > window.innerHeight) {
+      root.current.scrollIntoView({ block: height > window.innerHeight ? "end" : "center" });
+    }
+  }, [playing]);
+
   useEffect(() => {
     if (over) mainButton.current.focus({ preventScroll: true });
   }, [over]);
@@ -192,12 +202,6 @@ export default function RampawsMini() {
     game.current.input.aim = null;
     game.current.start(true, picked, level);
     arena.current.focus({ preventScroll: true });
-
-    const mini = arena.current.closest(".mini");
-    const { top, bottom, height } = mini.getBoundingClientRect();
-    if (top < 0 || bottom > window.innerHeight) {
-      (height > window.innerHeight ? arena.current : mini).scrollIntoView({ block: "center" });
-    }
   }
 
   function handlePointerDown(event) {
@@ -266,7 +270,7 @@ export default function RampawsMini() {
 
   /* eslint-disable @next/next/no-img-element -- faces are drawn by the game in the browser */
   return (
-    <div id="rampaws-mini">
+    <div ref={root} id="rampaws-mini">
       {playing ? (
         <div className="scoreboard">
           {match.rank.map((fighter) => (

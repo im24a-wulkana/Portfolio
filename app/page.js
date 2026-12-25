@@ -73,7 +73,7 @@ export default function Home() {
                 <h2>Interests</h2>
                 <h3>{store.title}</h3>
                 <p>{store.text}</p>
-                <ExternalLink href={store.href}>Visit Store</ExternalLink>
+                <ExternalLink className="store-link" href={store.href}>Visit Store</ExternalLink>
                 <p className="note">Run through Instagram</p>
               </div>
               <div className="store-pieces">
