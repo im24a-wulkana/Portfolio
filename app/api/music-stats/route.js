@@ -13,13 +13,13 @@ async function lastfm(method, params) {
   }
 
   const res = await fetch(url, { next: { revalidate: 300 } });
-  if (!res.ok) {
-    throw new Error(`${method} failed: ${res.status}`);
-  }
 
-  const data = await res.json();
-  if (data.error) {
-    throw new Error(`${method} error ${data.error}: ${data.message}`);
+  // Last.fm explains failures in the body (e.g. error 10 "Invalid API key"),
+  // even on non-2xx responses, so read it before deciding what went wrong.
+  const data = await res.json().catch(() => null);
+  if (!res.ok || data?.error) {
+    const reason = data?.error ? `error ${data.error}: ${data.message}` : "no error details in response";
+    throw new Error(`${method} failed (HTTP ${res.status}), ${reason}`);
   }
   return data;
 }
