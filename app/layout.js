@@ -13,13 +13,13 @@ const roboto = Roboto({
 });
 
 export const metadata = {
-  title: "Portfolio - IMS Schüler Informatik",
-  description: "Portfolio eines IMS-Schülers mit Schwerpunkt Informatik",
+  title: "Aaron Wulkan | IMS student and developer in Zürich",
+  description: "IMS student in Zürich building tools for the secondhand fashion market. Looking for an internship from 2027.",
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="de" className={`${inter.variable} ${roboto.variable}`}>
+    <html lang="en" className={`${inter.variable} ${roboto.variable}`}>
       <body className="antialiased">
         {children}
       </body>

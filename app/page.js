@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState, useEffect } from "react";
 
 const content = {
-  nav: { profile: "Profile", work: "Workflow", projects: "Projects", interests: "Interests", contact: "Contact" },
+  nav: { profile: "Profile", work: "Skills", projects: "Projects", interests: "Interests", contact: "Contact" },
   hero: {
     title: "Aaron Wulkan",
     subtitle: "Full Stack Developer | Creative Problem Solver",
@@ -80,7 +80,7 @@ const content = {
       detailsLabel: "Open project page",
       projectHref: "https://onerail-six.vercel.app",
       projectLabel: "Live Demo",
-      backendHref: "https://github.com/im24a-wulkana/secondhandsearchengine",
+      backendHref: "https://github.com/im24a-wulkana/OneRail",
       backendLabel: "View on GitHub",
     },
     vitrine: {
@@ -97,9 +97,7 @@ const content = {
       summary: "Online multiplayer racing game where you build your own track with obstacles first and then race against friends.",
       detailsHref: null,
       detailsLabel: "Open project page",
-      projectHref: "https://sensitive-reserve.669ceb1.deploio.app/",
-      projectLabel: "Play Now",
-      backendHref: "https://github.com/im24a-mendolag/hackathon-2026.git",
+      backendHref: "https://github.com/im24a-mendolag/trackworks",
       backendLabel: "View on GitHub",
     },
   },
@@ -135,9 +133,7 @@ export default function Home() {
   const [isCopyMenuOpen, setIsCopyMenuOpen] = useState(false);
   const [copyFeedback, setCopyFeedback] = useState("");
   const [lolStats, setLolStats] = useState(null);
-  const [lolLoading, setLolLoading] = useState(true);
   const [musicStats, setMusicStats] = useState(null);
-  const [musicLoading, setMusicLoading] = useState(true);
   const t = content;
   const currentYear = new Date().getFullYear();
   const emailAddress = "aaronwulkan.dev@gmail.com";
@@ -146,13 +142,9 @@ export default function Home() {
     const fetchLolStats = async () => {
       try {
         const res = await fetch("/api/lol-stats");
-        const data = await res.json();
-        setLolStats(data);
+        if (res.ok) setLolStats(await res.json());
       } catch (error) {
         console.error("Error:", error);
-        setLolStats({ error: true });
-      } finally {
-        setLolLoading(false);
       }
     };
 
@@ -163,13 +155,9 @@ export default function Home() {
     const fetchMusicStats = async () => {
       try {
         const res = await fetch("/api/music-stats");
-        const data = await res.json();
-        setMusicStats(data);
+        if (res.ok) setMusicStats(await res.json());
       } catch (error) {
         console.error("Error:", error);
-        setMusicStats({ error: true });
-      } finally {
-        setMusicLoading(false);
       }
     };
 
@@ -196,7 +184,7 @@ export default function Home() {
           <div className="container nav-inner">
             <ul>
               <li><a href="#profile">{t.nav.profile}</a></li>
-              <li><a href="#workflow">{t.nav.work}</a></li>
+              <li><a href="#skills">{t.nav.work}</a></li>
               <li><a href="#projects">{t.nav.projects}</a></li>
               <li><a href="#interests">{t.nav.interests}</a></li>
               <li><a href="#contact">{t.nav.contact}</a></li>
@@ -227,7 +215,7 @@ export default function Home() {
           </div>
         </section>
 
-        <section id="workflow" aria-labelledby="work-title">
+        <section id="skills" aria-labelledby="work-title">
           <div className="container section-grid">
             <div className="section-header">
               <h2 id="work-title">{t.work.title}</h2>
@@ -302,9 +290,6 @@ export default function Home() {
                       {t.projects.third.detailsLabel}
                     </Link>
                   )}
-                  <a href={t.projects.third.projectHref} target="_blank" rel="noopener noreferrer" className="project-link">
-                    {t.projects.third.projectLabel}
-                  </a>
                   {t.projects.third.backendHref && (
                     <a href={t.projects.third.backendHref} target="_blank" rel="noopener noreferrer" className="project-link">
                       {t.projects.third.backendLabel}
@@ -350,14 +335,9 @@ export default function Home() {
               <h2 id="interests-title">Interests</h2>
             </div>
             <div className="interests-grid">
-              <article>
+              {musicStats && (<article>
                 <h3>Music</h3>
-                {musicLoading ? (
-                  <p>Loading stats...</p>
-                ) : musicStats?.error ? (
-                  <p>Unable to load stats</p>
-                ) : (
-                  <div className="music-stats">
+                <div className="music-stats">
                     <div className="music-column">
                       <span className="lol-stat-label">Top artists · 7 days</span>
                       <ol className="music-list">
@@ -385,16 +365,10 @@ export default function Home() {
                     </div>
                     <p className="lol-footnote">Live via Last.fm</p>
                   </div>
-                )}
-              </article>
-              <article>
+              </article>)}
+              {lolStats && (<article>
                 <h3>League of Legends</h3>
-                {lolLoading ? (
-                  <p>Loading stats...</p>
-                ) : lolStats?.error ? (
-                  <p>Unable to load stats</p>
-                ) : (
-                  <div className="lol-stats">
+                <div className="lol-stats">
                     <div className="lol-stat-row">
                       <div className="lol-stat">
                         <span className="lol-stat-value">{lolStats?.rank}</span>
@@ -424,11 +398,10 @@ export default function Home() {
                     )}
                     <p className="lol-footnote">Live via Riot API</p>
                   </div>
-                )}
-              </article>
+              </article>)}
               <article>
                 <h3>Clothing Store</h3>
-                <p>International second-hand designer store ran with 2 friends, with a selection of old Dior Homme, Saint Laurent Paris, Celine and more.</p>
+                <p>International second-hand designer store run with 2 friends, with a selection of old Dior Homme, Saint Laurent Paris, Celine and more.</p>
                 <div className="store-grid">
                   {storePieces.map((piece) => (
                     <a
@@ -448,7 +421,7 @@ export default function Home() {
                     Visit Store
                   </a>
                 </div>
-                <p className="lol-footnote store-footnote">Ran through Instagram</p>
+                <p className="lol-footnote store-footnote">Run through Instagram</p>
               </article>
             </div>
           </div>
