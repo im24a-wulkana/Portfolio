@@ -6,9 +6,16 @@ const schibsted = Schibsted_Grotesk({
   variable: "--font-schibsted",
 });
 
+const title = "Aaron Wulkan | IMS student and developer in Zürich";
+const description = "IMS student and developer in Zürich. Looking for an internship from 2027.";
+
+// Apps like Instagram and WhatsApp show this when someone sends the link. The picture is app/opengraph-image.png.
 export const metadata = {
-  title: "Aaron Wulkan | IMS student and developer in Zürich",
-  description: "IMS student and developer in Zürich. Looking for an internship from 2027.",
+  metadataBase: new URL("https://www.aaron-wulkan.ch"),
+  title,
+  description,
+  openGraph: { title, description, url: "/", siteName: "Aaron Wulkan", locale: "en", type: "website" },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({ children }) {
