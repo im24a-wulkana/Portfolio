@@ -11,13 +11,14 @@ const levels = [
   { id: "mittel", label: "Medium" },
   { id: "schwer", label: "Hard" },
 ];
-const directions = {
-  KeyA: "l", ArrowLeft: "l",
-  KeyD: "r", ArrowRight: "r",
-  KeyW: "u", ArrowUp: "u",
-  KeyS: "d", ArrowDown: "d",
+// How far the view turns per pixel, same as in the real game
+const MOUSE_SPEED = 0.0023;
+const TOUCH_SPEED = 0.0062;
+const heldKeys = {
+  KeyW: "forward", KeyS: "back", KeyA: "left", KeyD: "right",
+  ArrowUp: "lookUp", ArrowDown: "lookDown", ArrowLeft: "lookLeft", ArrowRight: "lookRight",
 };
-const actions = { KeyC: "ability", KeyK: "ability", KeyF: "ult", KeyL: "ult", Space: "jump", KeyQ: "dodge", KeyE: "dodge" };
+const actions = { KeyC: "ability", KeyK: "ability", KeyF: "ult", KeyL: "ult", Space: "jump", KeyQ: "dodgeL", KeyE: "dodgeR" };
 
 let gameFile;
 function loadGame() {
@@ -41,8 +42,21 @@ function letGo(game) {
   game.setStick(null);
 }
 
+// Browsers may refuse, for example right after Escape. The mouse then still turns the view inside the arena.
+async function captureMouse(element) {
+  if (document.pointerLockElement === element) return;
+  try {
+    await element.requestPointerLock();
+  } catch {}
+}
+
+function releaseMouse() {
+  if (document.pointerLockElement) document.exitPointerLock();
+}
+
 // Bots fight each other until someone presses Fight
 function showDemo(game, fighter) {
+  releaseMouse();
   letGo(game);
   game.start(false, fighter);
   if (window.matchMedia(REDUCED_MOTION).matches) game.frame(0, true);
@@ -57,6 +71,7 @@ export default function RampawsMini() {
   const [picked, setPicked] = useState(0);
   const [level, setLevel] = useState(levels[0].id);
   const [match, setMatch] = useState(null);
+  const [paused, setPaused] = useState(false);
   const [lastPointer, setLastPointer] = useState(null);
   const touchScreen = useMedia(TOUCH);
   const usesTouch = lastPointer ? lastPointer === "touch" : touchScreen;
@@ -70,10 +85,18 @@ export default function RampawsMini() {
   const visible = useRef(false);
   const touch = useRef(false);
   const stick = useRef(null);
+  const look = useRef(null);
+  const pausedRef = useRef(false);
 
   const playing = Boolean(match?.playing);
   const over = playing && match.phase === "end";
-  const fighting = () => Boolean(game.current?.playing && game.current.state.phase !== "end" && visible.current);
+  const inFight = () => Boolean(game.current?.playing && game.current.state.phase !== "end" && visible.current);
+  const fighting = () => inFight() && !pausedRef.current;
+
+  function setPause(value) {
+    pausedRef.current = value;
+    setPaused(value);
+  }
 
   // Loads the game when the arena is about to scroll into view and draws only while it is visible
   useEffect(() => {
@@ -84,7 +107,7 @@ export default function RampawsMini() {
     let last = 0;
     touch.current = window.matchMedia(TOUCH).matches;
 
-    const isMoving = () => visible.current && !document.hidden && (game.current.playing || !calm);
+    const isMoving = () => visible.current && !document.hidden && !pausedRef.current && (game.current.playing || !calm);
 
     const loop = (now) => {
       const passed = Math.min(0.1, (now - last) / 1000);
@@ -144,16 +167,31 @@ export default function RampawsMini() {
 
   // Keyboard controls only work during a fight, so the page scrolls normally otherwise
   useEffect(() => {
+    const element = arena.current;
+    let captured = false;
+    const pause = () => {
+      letGo(game.current);
+      pausedRef.current = true;
+      setPaused(true);
+    };
     const onKeyDown = (event) => {
-      if (!fighting() || event.ctrlKey || event.metaKey || event.altKey || /INPUT|TEXTAREA|SELECT/.test(event.target.tagName)) return;
+      if (!inFight() || event.ctrlKey || event.metaKey || event.altKey || /INPUT|TEXTAREA|SELECT/.test(event.target.tagName)) return;
       const { keys, input } = game.current;
       if (event.code === "Escape") {
-        stick.current = null;
-        return showDemo(game.current);
+        pause();
+        releaseMouse();
+        return;
+      }
+      if (pausedRef.current) {
+        if (event.code === "Enter" && event.target.tagName !== "BUTTON") {
+          pausedRef.current = false;
+          setPaused(false);
+        }
+        return;
       }
       if (event.code === "Space" && event.target.tagName === "BUTTON") return;
 
-      if (directions[event.code]) keys.add(directions[event.code]);
+      if (heldKeys[event.code]) keys.add(heldKeys[event.code]);
       else if (event.code === "KeyJ") input.attack = true;
       else if (actions[event.code]) {
         if (!event.repeat) input[actions[event.code]] = 8;
@@ -162,18 +200,35 @@ export default function RampawsMini() {
     };
     const onKeyUp = (event) => {
       if (!game.current) return;
-      if (directions[event.code]) game.current.keys.delete(directions[event.code]);
+      if (heldKeys[event.code]) game.current.keys.delete(heldKeys[event.code]);
       if (event.code === "KeyJ") game.current.input.attack = false;
     };
     const onBlur = () => {
-      stick.current = null;
+      stick.current = look.current = null;
       if (game.current) letGo(game.current);
     };
 
+    // Escape or switching windows releases the mouse: pause until the visitor clicks the arena again
+    const onLockChange = () => {
+      const locked = document.pointerLockElement === element;
+      if (captured && !locked && inFight()) pause();
+      captured = locked;
+    };
+    const onWheel = (event) => captured && event.preventDefault();
+
+    // Without this a quick swipe counts as scrolling, and the browser ignores the next tap on a button
+    const onTouchStart = (event) => inFight() && event.preventDefault();
+
+    document.addEventListener("pointerlockchange", onLockChange);
+    element.addEventListener("touchstart", onTouchStart, { passive: false });
+    element.addEventListener("wheel", onWheel, { passive: false });
     window.addEventListener("keydown", onKeyDown);
     window.addEventListener("keyup", onKeyUp);
     window.addEventListener("blur", onBlur);
     return () => {
+      document.removeEventListener("pointerlockchange", onLockChange);
+      element.removeEventListener("touchstart", onTouchStart);
+      element.removeEventListener("wheel", onWheel);
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
       window.removeEventListener("blur", onBlur);
@@ -182,15 +237,17 @@ export default function RampawsMini() {
 
   // Scoreboard, arena and special moves should all be on screen during a fight
   useEffect(() => {
-    if (!playing) return;
+    if (!playing || over) return;
     const { top, bottom, height } = root.current.getBoundingClientRect();
     if (top < 0 || bottom > window.innerHeight) {
       root.current.scrollIntoView({ block: height > window.innerHeight ? "end" : "center" });
     }
-  }, [playing]);
+  }, [playing, over]);
 
   useEffect(() => {
-    if (over) mainButton.current.focus({ preventScroll: true });
+    if (!over) return;
+    releaseMouse();
+    mainButton.current.focus({ preventScroll: true });
   }, [over]);
 
   function rememberPointer(event) {
@@ -199,53 +256,65 @@ export default function RampawsMini() {
   }
 
   function startFight() {
-    game.current.input.aim = null;
+    if (!touch.current) captureMouse(arena.current);
     game.current.start(true, picked, level);
     arena.current.focus({ preventScroll: true });
   }
 
+  // Mouse: captured by the arena, turns the view. Touch: left thumb moves, right thumb looks around.
   function handlePointerDown(event) {
-    if (!fighting()) return;
+    if (!inFight()) return;
     rememberPointer(event);
-    const { input, setStick } = game.current;
-
-    if (touch.current) {
-      if (stick.current) return;
-      const rect = canvas.current.getBoundingClientRect();
-      stick.current = { id: event.pointerId, x: event.clientX - rect.left, y: event.clientY - rect.top };
-      setStick({ x: stick.current.x, y: stick.current.y });
-    } else if (event.button === 2) input.ability = 8;
-    else input.attack = true;
-
-    event.currentTarget.setPointerCapture(event.pointerId);
     event.preventDefault();
     arena.current.focus({ preventScroll: true });
+    if (!touch.current) captureMouse(arena.current);
+    if (pausedRef.current) return setPause(false);
+
+    const { input, setStick } = game.current;
+    if (!touch.current) {
+      if (event.button === 2) input.ability = 8;
+      else input.attack = true;
+      return;
+    }
+
+    const rect = canvas.current.getBoundingClientRect();
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+    if (x < rect.width / 2 && !stick.current) {
+      stick.current = { id: event.pointerId, x, y };
+      setStick({ x, y });
+    } else if (!look.current) look.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    event.currentTarget.setPointerCapture(event.pointerId);
   }
 
   function handlePointerMove(event) {
     if (!fighting()) return;
     const { input } = game.current;
-    const rect = canvas.current.getBoundingClientRect();
-    const x = event.clientX - rect.left;
-    const y = event.clientY - rect.top;
 
     if (event.pointerType !== "touch") {
-      input.aim = { x: (x / rect.width) * 2 - 1, y: 1 - (y / rect.height) * 2 };
+      // Some browsers report one huge jump when they capture the mouse
+      if (Math.abs(event.movementX) < 400) game.current.look(event.movementX * MOUSE_SPEED, event.movementY * MOUSE_SPEED);
     } else if (event.pointerId === stick.current?.id) {
-      const dx = (x - stick.current.x) / STICK_SIZE;
-      const dy = (y - stick.current.y) / STICK_SIZE;
+      const rect = canvas.current.getBoundingClientRect();
+      const dx = (event.clientX - rect.left - stick.current.x) / STICK_SIZE;
+      const dy = (event.clientY - rect.top - stick.current.y) / STICK_SIZE;
       const length = Math.max(1, Math.hypot(dx, dy));
       input.wx = dx / length;
       input.wz = dy / length;
+    } else if (event.pointerId === look.current?.id) {
+      game.current.look((event.clientX - look.current.x) * TOUCH_SPEED, (event.clientY - look.current.y) * TOUCH_SPEED);
+      Object.assign(look.current, { x: event.clientX, y: event.clientY });
     }
   }
 
   function handlePointerUp(event) {
     if (!game.current) return;
     if (event.pointerType !== "touch") game.current.input.attack = false;
+    else if (event.pointerId === look.current?.id) look.current = null;
     else if (event.pointerId === stick.current?.id) {
       stick.current = null;
-      letGo(game.current);
+      Object.assign(game.current.input, { wx: 0, wz: 0 });
+      game.current.setStick(null);
     }
   }
 
@@ -295,18 +364,24 @@ export default function RampawsMini() {
 
       <div
         ref={arena}
-        className={playing && !over ? "arena fighting" : "arena"}
+        className={playing && !over && !paused ? "arena fighting" : "arena"}
         tabIndex={-1}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
-        onContextMenu={(event) => fighting() && event.preventDefault()}
+        onContextMenu={(event) => inFight() && event.preventDefault()}
       >
-        <canvas ref={canvas} role="img" aria-label="Rampaws arena seen from above, four animal fighters" />
+        <canvas ref={canvas} role="img" aria-label="Rampaws arena with four animal fighters" />
         <canvas ref={overlay} aria-hidden="true" />
         <div className="arena-result" role="status">
           {problem && <span>{problem}</span>}
+          {paused && playing && !over && (
+            <>
+              <b>Paused</b>
+              <span>{usesTouch ? "Tap" : "Click"} here to continue</span>
+            </>
+          )}
           {over && (
             <>
               <b>{match.draw ? "Draw" : match.won ? "You won" : `${first.name} won`}</b>
@@ -337,7 +412,8 @@ export default function RampawsMini() {
           disabled={!fighters.length}
           onPointerDown={rememberPointer}
           onClick={() => {
-            stick.current = null;
+            stick.current = look.current = null;
+            setPause(false);
             if (playing && !over) showDemo(game.current);
             else startFight();
           }}

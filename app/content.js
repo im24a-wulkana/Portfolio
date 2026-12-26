@@ -41,8 +41,8 @@ export const projects = {
     summary:
       "3D arena brawler for up to four animal fighters with absurd weapons, against bots or online. All game graphics are generated in the browser.",
     live: { href: "https://rampaws.vercel.app", label: "Play Now", full: "Play the full game" },
-    note: "Move with WASD or the arrow keys, aim with the mouse, click to attack. C and F are special moves, Q and E dodge, Space jumps.",
-    touchNote: "Drag in the arena to move. Your fighter attacks on its own when someone is close. Tap the two buttons for special moves.",
+    note: "Move with WASD, look around with the mouse, click to attack. C and F are special moves, Q and E dodge, Space jumps. Escape pauses and frees the mouse.",
+    touchNote: "Drag on the left side to move and on the right side to look around. Your fighter turns to the closest opponent and attacks on its own. Tap the two buttons for special moves.",
   },
   choerblidle: {
     name: "Chörblidle",
