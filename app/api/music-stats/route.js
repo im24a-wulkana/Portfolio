@@ -1,93 +1,72 @@
 // Refresh every 5 minutes
 export const revalidate = 300;
 
-const API_ROOT = "https://ws.audioscrobbler.com/2.0/";
+// Public ListenBrainz profile, readable without an API key
+const LISTENS_URL = "https://api.listenbrainz.org/1/user/fruit/listens";
+const PAGE_SIZE = 500;
+const MAX_PAGES = 8;
+const DAY = 24 * 60 * 60;
 
-async function lastfm(method, params) {
-  const url = new URL(API_ROOT);
-  url.searchParams.set("method", method);
-  url.searchParams.set("api_key", process.env.LASTFM_API_KEY);
-  url.searchParams.set("format", "json");
-  for (const [key, value] of Object.entries(params)) {
-    url.searchParams.set(key, value);
+// Newest listens first, going back to the given time
+async function getListens(since) {
+  const listens = [];
+  let before;
+
+  for (let page = 0; page < MAX_PAGES; page++) {
+    const url = new URL(LISTENS_URL);
+    url.searchParams.set("count", PAGE_SIZE);
+    if (before) url.searchParams.set("max_ts", before);
+
+    const res = await fetch(url, { next: { revalidate: 300 }, signal: AbortSignal.timeout(8000) });
+    if (!res.ok) throw new Error(`ListenBrainz failed (HTTP ${res.status})`);
+
+    const batch = (await res.json()).payload.listens;
+    listens.push(...batch.filter((listen) => listen.listened_at >= since));
+    before = batch.at(-1)?.listened_at;
+    if (batch.length < PAGE_SIZE || before < since) break;
   }
-
-  const res = await fetch(url, { next: { revalidate: 300 } });
-
-  // Last.fm explains failures in the body (e.g. error 10 "Invalid API key"),
-  // even on non-2xx responses, so read it before deciding what went wrong.
-  const data = await res.json().catch(() => null);
-  if (!res.ok || data?.error) {
-    const reason = data?.error ? `error ${data.error}: ${data.message}` : "no error details in response";
-    throw new Error(`${method} failed (HTTP ${res.status}), ${reason}`);
-  }
-  return data;
+  return listens;
 }
 
-// gettoptracks only returns placeholder art, so pull real album art per track.
-// Returns null when Last.fm has no artwork or serves its grey placeholder.
-const PLACEHOLDER = "2a96cbd8b46e442fc41c2b86b821562f";
-
-function extractArt(data) {
-  const images = data.track?.album?.image ?? data.track?.image ?? [];
-  for (let i = images.length - 1; i >= 0; i--) {
-    const url = images[i]["#text"];
-    if (url && !url.includes(PLACEHOLDER)) return url;
-  }
-  return null;
+// ListenBrainz matches most listens to the MusicBrainz database, which has the clean names and cover art
+function describe({ track_metadata: data }) {
+  const match = data.mbid_mapping;
+  const artist = match?.artists?.[0]?.artist_credit_name ?? data.artist_name;
+  return {
+    artist,
+    name: match?.recording_name ?? data.track_name,
+    image: match?.caa_id ? `https://coverartarchive.org/release/${match.caa_release_mbid}/${match.caa_id}-250.jpg` : null,
+  };
 }
 
-async function getAlbumArt(artist, track) {
-  try {
-    const art = extractArt(await lastfm("track.getInfo", { artist, track }));
-    if (art) return art;
-
-    // Last.fm indexes "Song (feat. X)" separately from "Song", and the featured
-    // variant often has no album linked. Retry with the suffix stripped.
-    const base = track.replace(/\s*[([]\s*(feat|ft|with)[.\s][^)\]]*[)\]]\s*$/i, "").trim();
-    if (base && base !== track) {
-      return extractArt(await lastfm("track.getInfo", { artist, track: base }));
-    }
-  } catch (error) {
-    console.error(`Album art lookup failed for ${artist} - ${track}:`, error.message);
+function topThree(items, getKey) {
+  const counts = new Map();
+  for (const item of items) {
+    const key = getKey(item).toLowerCase();
+    const entry = counts.get(key) ?? { ...item, plays: 0 };
+    entry.plays++;
+    entry.image ??= item.image;
+    counts.set(key, entry);
   }
-  return null;
+  return [...counts.values()].sort((a, b) => b.plays - a.plays).slice(0, 3);
 }
 
 export async function GET() {
   try {
-    const user = process.env.LASTFM_USERNAME;
+    const now = Math.floor(Date.now() / 1000);
+    const month = await getListens(now - 30 * DAY);
+    const week = month.filter((listen) => listen.listened_at >= now - 7 * DAY);
 
-    if (!process.env.LASTFM_API_KEY || !user) {
-      console.error("Missing Last.fm environment variables");
-      return Response.json({ error: "Server configuration error" }, { status: 500 });
-    }
+    // Quiet week: show the last 30 days instead of an empty card
+    const days = week.length ? 7 : 30;
+    const tracks = (week.length ? week : month).map(describe);
+    if (!tracks.length) return Response.json({ error: "No recent listens" }, { status: 404 });
 
-    const [artistData, trackData] = await Promise.all([
-      lastfm("user.gettopartists", { user, period: "7day", limit: 3 }),
-      lastfm("user.gettoptracks", { user, period: "7day", limit: 3 }),
-    ]);
-
-    const topArtists = (artistData.topartists?.artist ?? []).map((a) => ({
-      name: a.name,
-      plays: Number(a.playcount),
-      url: a.url,
-    }));
-
-    const topTracks = await Promise.all(
-      (trackData.toptracks?.track ?? []).map(async (t) => {
-        const artist = t.artist?.name ?? "";
-        return {
-          name: t.name,
-          artist,
-          plays: Number(t.playcount),
-          image: await getAlbumArt(artist, t.name),
-          url: t.url,
-        };
-      })
-    );
-
-    return Response.json({ topArtists, topTracks });
+    return Response.json({
+      days,
+      topArtists: topThree(tracks, (track) => track.artist).map(({ artist, plays }) => ({ name: artist, plays })),
+      topTracks: topThree(tracks, (track) => `${track.artist}|${track.name}`),
+    });
   } catch (error) {
     console.error("Error fetching music stats:", error);
     return Response.json({ error: "Failed to fetch stats" }, { status: 500 });

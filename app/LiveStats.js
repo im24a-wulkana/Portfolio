@@ -20,14 +20,14 @@ function useStats(url) {
   return stats;
 }
 
-/* eslint-disable @next/next/no-img-element -- small icons from Riot and Last.fm */
+/* eslint-disable @next/next/no-img-element -- small icons from Riot and the Cover Art Archive */
 function Music({ stats }) {
   return (
     <article>
       <h3>Music</h3>
       <div className="stats-columns">
         <div>
-          <h4>Top artists · 7 days</h4>
+          <h4>Top artists · {stats.days}&nbsp;days</h4>
           <ol>
             {stats.topArtists?.map((artist) => (
               <li key={artist.name}>
@@ -38,11 +38,11 @@ function Music({ stats }) {
           </ol>
         </div>
         <div>
-          <h4>Top tracks · 7 days</h4>
+          <h4>Top tracks · {stats.days}&nbsp;days</h4>
           <ol>
             {stats.topTracks?.map((track) => (
               <li key={`${track.artist}-${track.name}`}>
-                {track.image && <img src={track.image} alt="" />}
+                {track.image ? <img src={track.image} alt="" /> : <i />}
                 <span>{track.name}</span>
                 <small>{track.artist}</small>
               </li>
@@ -50,7 +50,7 @@ function Music({ stats }) {
           </ol>
         </div>
       </div>
-      <p className="note">Live via Last.fm</p>
+      <p className="note">Live via ListenBrainz</p>
     </article>
   );
 }

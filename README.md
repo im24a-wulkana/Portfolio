@@ -32,12 +32,10 @@ Open http://localhost:3000. Other commands: `npm run build`, `npm run lint`.
 
 ## Environment variables
 
-All optional. Without them, the League of Legends and music cards are hidden. Put them in `.env.local`, which is not committed.
+All optional. Without them, the League of Legends card is hidden. Put them in `.env.local`, which is not committed. The music card reads a public ListenBrainz profile and needs no key.
 
 | Name | Used for |
 | --- | --- |
-| `LASTFM_API_KEY` | Last.fm API key. Needs a Last.fm Pro account since December 2026 |
-| `LASTFM_USERNAME` | Last.fm profile to read |
 | `RIOT_API_KEY` | Riot Games API key |
 | `RIOT_GAME_NAME` | Riot ID, the part before the # |
 | `RIOT_TAG_LINE` | Riot ID, the part after the # |
