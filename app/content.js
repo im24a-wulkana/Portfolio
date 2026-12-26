@@ -24,7 +24,7 @@ export const projects = {
     name: "Vitrine",
     summary:
       "Wardrobe and resale profit tracker that shows what each piece cost, what it sold for and what platform fees took, as an installable mobile-first web app.",
-    live: { href: "https://vitrine-livid-rho.vercel.app", label: "Live Demo", full: "Open the full app" },
+    live: { href: "https://vitrinenoir.vercel.app", label: "Live Demo", full: "Open the full app" },
     repo: "https://github.com/im24a-wulkana/Vitrine",
     note: "Sample prices in CHF.",
   },
