@@ -1,6 +1,6 @@
 # aaron-wulkan.ch
 
-Personal portfolio of Aaron Wulkan, IMS student in Zürich. One page: about, projects, skills, interests and contact. Each project comes with a small preview that can be played right on the page.
+Personal portfolio of Aaron Wulkan, IMS student in Zürich. One page: projects, experience, about, skills and contact. Each project comes with a small preview that can be played right on the page.
 
 **Live:** https://www.aaron-wulkan.ch
 

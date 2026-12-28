@@ -11,6 +11,12 @@ import VitrineMini from "./minis/VitrineMini";
 // Rebuild once a day so the year in the footer stays right
 export const revalidate = 86400;
 
+function ContactLinks() {
+  return contact.links.map((link) => (
+    <ExternalLink key={link.href} href={link.href}>{link.label}</ExternalLink>
+  ));
+}
+
 // Sections with data-map show up on the page map in the Portfolio preview
 export default function Home() {
   return (
@@ -23,15 +29,11 @@ export default function Home() {
         </nav>
         <div className="hero">
           <h1>{profile.name}</h1>
-          <p className="subtitle">{profile.subtitle}</p>
-          <article>
-            <h2>{profile.title}</h2>
-            <div className="about">
-              {profile.paragraphs.map((text) => (
-                <p key={text}>{text}</p>
-              ))}
-            </div>
-          </article>
+          <p className="subtitle">{profile.subtitle}. <b>{profile.goal}</b></p>
+          <div className="links">
+            <a className="email-button" href={`mailto:${contact.email}`}>Email me</a>
+            <ContactLinks />
+          </div>
         </div>
       </header>
 
@@ -47,6 +49,38 @@ export default function Home() {
           <Project project={projects.choerblidle}><ChoerblidleMini /></Project>
           <Project project={projects.portfolio}><PortfolioMini /></Project>
         </div>
+
+        <section className="wrap" id="experience" data-map="Experience">
+          <div className="block store">
+            <div>
+              <h2>Experience</h2>
+              <h3>{store.title}</h3>
+              <p>{store.text}</p>
+              <ExternalLink className="store-link" href={store.href}>Visit Store</ExternalLink>
+              <p className="note">Run through Instagram</p>
+            </div>
+            <div className="store-pieces">
+              {store.pieces.map((piece) => (
+                <ExternalLink key={piece.src} href={piece.href}>
+                  <Image src={piece.src} alt="" width={1536} height={2048} sizes="(max-width: 560px) 110px, (max-width: 900px) 33vw, 230px" />
+                  <span>{piece.label}</span>
+                </ExternalLink>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="wrap" id="about" data-map="About">
+          <div className="block">
+            <h2>{profile.title}</h2>
+            <div className="about">
+              {profile.paragraphs.map((text) => (
+                <p key={text}>{text}</p>
+              ))}
+            </div>
+            <LiveStats />
+          </div>
+        </section>
 
         <section className="wrap" id="skills" data-map="Skills">
           <div className="block">
@@ -66,43 +100,18 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="wrap" id="interests" data-map="Interests">
-          <div className="block">
-            <div className="store">
-              <div>
-                <h2>Interests</h2>
-                <h3>{store.title}</h3>
-                <p>{store.text}</p>
-                <ExternalLink className="store-link" href={store.href}>Visit Store</ExternalLink>
-                <p className="note">Run through Instagram</p>
-              </div>
-              <div className="store-pieces">
-                {store.pieces.map((piece) => (
-                  <ExternalLink key={piece.src} href={piece.href}>
-                    <Image src={piece.src} alt="" width={1536} height={2048} sizes="(max-width: 560px) 110px, (max-width: 900px) 33vw, 230px" />
-                    <span>{piece.label}</span>
-                  </ExternalLink>
-                ))}
-              </div>
-            </div>
-            <LiveStats />
-          </div>
-        </section>
-
         <section className="wrap" id="contact" data-map="Contact">
           <div className="block">
             <h2>Contact</h2>
             <a className="mail" href={`mailto:${contact.email}`}>{contact.email}</a>
-            <div className="links">
-              {contact.links.map((link) => (
-                <ExternalLink key={link.href} href={link.href}>{link.label}</ExternalLink>
-              ))}
-            </div>
+            <div className="links"><ContactLinks /></div>
           </div>
         </section>
       </main>
 
-      <footer className="wrap">© {new Date().getFullYear()} {profile.name}</footer>
+      <footer className="wrap">
+        © {new Date().getFullYear()} {profile.name}
+      </footer>
     </>
   );
 }

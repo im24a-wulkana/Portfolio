@@ -64,8 +64,8 @@ export async function GET() {
 
     return Response.json({
       days,
-      topArtists: topThree(tracks, (track) => track.artist).map(({ artist, plays }) => ({ name: artist, plays })),
-      topTracks: topThree(tracks, (track) => `${track.artist}|${track.name}`),
+      topArtists: topThree(tracks, (track) => track.artist).map(({ artist }) => ({ name: artist })),
+      topTracks: topThree(tracks, (track) => `${track.artist}|${track.name}`).map(({ artist, name, image }) => ({ artist, name, image })),
     });
   } catch (error) {
     console.error("Error fetching music stats:", error);

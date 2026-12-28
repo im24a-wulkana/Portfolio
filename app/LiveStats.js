@@ -30,10 +30,7 @@ function Music({ stats }) {
           <h4>Top artists · {stats.days}&nbsp;days</h4>
           <ol>
             {stats.topArtists?.map((artist) => (
-              <li key={artist.name}>
-                <span>{artist.name}</span>
-                <small>{artist.plays} plays</small>
-              </li>
+              <li key={artist.name}><span>{artist.name}</span></li>
             ))}
           </ol>
         </div>
@@ -59,29 +56,15 @@ function League({ stats }) {
   return (
     <article>
       <h3>League of Legends</h3>
-      <div className="stats-columns">
-        <div>
-          <b>{stats.rank}</b>
-          <h4>{stats.lp !== null ? `${stats.lp} LP · Solo/Duo` : "Solo/Duo"}</h4>
-        </div>
-        <div>
-          <b>{stats.winrate}</b>
-          <h4>{stats.wins}W / {stats.losses}L</h4>
-        </div>
-      </div>
-      {stats.topChampions?.length > 0 && (
-        <>
-          <h4>Most played</h4>
-          <ul className="champions">
-            {stats.topChampions.map((champ) => (
-              <li key={champ.id}>
-                {champ.iconUrl && <img src={champ.iconUrl} alt="" />}
-                {champ.name}
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
+      <h4>Most played</h4>
+      <ul className="champions">
+        {stats.topChampions.map((champ) => (
+          <li key={champ.id}>
+            {champ.iconUrl && <img src={champ.iconUrl} alt="" />}
+            {champ.name}
+          </li>
+        ))}
+      </ul>
       <p className="note">Live via Riot API</p>
     </article>
   );
@@ -90,12 +73,12 @@ function League({ stats }) {
 export default function LiveStats() {
   const music = useStats("/api/music-stats");
   const league = useStats("/api/lol-stats");
-  if (!music && !league) return null;
+  if (!music && !league?.topChampions?.length) return null;
 
   return (
     <div className="stats">
       {music && <Music stats={music} />}
-      {league && <League stats={league} />}
+      {league?.topChampions?.length > 0 && <League stats={league} />}
     </div>
   );
 }
