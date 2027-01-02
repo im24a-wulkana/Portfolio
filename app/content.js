@@ -9,11 +9,11 @@ export const nav = [
 export const profile = {
   name: "Aaron Wulkan",
   subtitle: "IMS student and developer in Zürich",
-  goal: "Looking for an internship from 2027.",
+  goal: "Looking for an internship from 2027",
   title: "About me",
   paragraphs: [
-    "Hey! I'm Aaron, a 17-year-old developer from Männedorf, Switzerland. I attend IMS Hottingen Zürich and I'm passionate about building cool web applications and solving problems with code.",
-    "I speak German (C2) and English (C1), and I'm constantly learning new technologies. When I'm not coding, I'm exploring new frameworks and experimenting with full-stack development. I love collaborating on projects and creating things that actually matter.",
+    "I'm a 17-year-old developer from Männedorf, Switzerland, and attend IMS Hottingen Zürich. I build web applications, from a tracker for resale profit to a 3D game that runs in the browser.",
+    "I speak German (C2), English (C1) and French (B1). I like building things with other people: Rampaws is a project for two, and I run a clothing store with 2 friends.",
   ],
 };
 
@@ -26,7 +26,7 @@ export const projects = {
     summary:
       "Wardrobe and resale profit tracker that shows what each piece cost, what it sold for and what platform fees took, as an installable mobile-first web app.",
     // The demo is read-only and opens without signing in
-    live: { href: "https://vitrinenoir.vercel.app/demo", label: "Live Demo", full: "Open the full app" },
+    live: { href: "https://vitrinenoir.vercel.app/demo", label: "Live demo", full: "Open the full app" },
     repo: "https://github.com/im24a-wulkana/Vitrine",
     stack: ["TypeScript", "Next.js", "React", "PostgreSQL", "Tailwind CSS"],
     points: [
@@ -34,13 +34,13 @@ export const projects = {
       "The public demo is read-only at the same level. The database refuses any change, not just the buttons.",
       "Installs like an app. Private pages are never stored on the device for offline use.",
     ],
-    note: "Sample prices in CHF.",
+    note: "Sample prices in CHF",
   },
   onerail: {
     name: "OneRail",
     summary:
       "Second-hand search engine that queries 5 selling platforms at once and sorts every listing into a single, price-ordered feed, with more platforms on the way.",
-    live: { href: "https://onerail-six.vercel.app", label: "Live Demo", full: "Open the full app" },
+    live: { href: "https://onerail-six.vercel.app", label: "Live demo", full: "Open the full app" },
     repo: "https://github.com/im24a-wulkana/OneRail",
     stack: ["TypeScript", "Next.js", "React", "PostgreSQL", "Tailwind CSS"],
     points: [
@@ -54,7 +54,7 @@ export const projects = {
     name: "Rampaws",
     summary:
       "3D arena brawler for up to four animal fighters with absurd weapons, against bots or online. All game graphics are generated in the browser.",
-    live: { href: "https://rampaws.vercel.app", label: "Play Now", full: "Play the full game" },
+    live: { href: "https://rampaws.vercel.app", label: "Play now", full: "Play the full game" },
     stack: ["JavaScript", "Three.js", "Node.js", "WebSocket", "PostgreSQL"],
     points: [
       "Team project by two people. I built the four-player arena, the first-person view, the weapon collection, Gun Game and the highlight replay.",
@@ -68,7 +68,7 @@ export const projects = {
     name: "Chörblidle",
     summary:
       "Daily price guessing game with real Migros products: everyone gets the same item each day and guesses its price in francs, plus an endless mode with points and a highscore.",
-    live: { href: "https://choerblidle.vercel.app/", label: "Play Now", full: "Play the full game" },
+    live: { href: "https://choerblidle.vercel.app/", label: "Play now", full: "Play the full game" },
     repo: "https://github.com/im24a-wulkana/choerblidle",
     stack: ["TypeScript", "Next.js", "React", "Tailwind CSS"],
     points: [
@@ -76,11 +76,11 @@ export const projects = {
       "The day changes at midnight Swiss time, wherever you play.",
       "Guesses are compared in whole Rappen, which avoids rounding errors with decimal prices.",
     ],
-    note: "Sample products and prices.",
+    note: "Sample products and prices",
   },
   portfolio: {
     name: "Portfolio",
-    summary: "Personal portfolio with projects and their GitHub repos, contact details and more.",
+    summary: "This site: five projects with their code and a preview of each one you can try on the page.",
     repo: "https://github.com/im24a-wulkana/Portfolio",
     stack: ["JavaScript", "Next.js", "React", "CSS"],
     points: [
@@ -100,7 +100,7 @@ export const skills = [
 ];
 
 export const store = {
-  title: "Clothing Store",
+  title: "Clothing store",
   text: "International second-hand designer store run with 2 friends, with a selection of old Dior Homme, Saint Laurent Paris, Celine and more.",
   href: "https://www.instagram.com/untilfourever",
   pieces: [

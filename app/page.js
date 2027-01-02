@@ -29,7 +29,7 @@ export default function Home() {
         </nav>
         <div className="hero">
           <h1>{profile.name}</h1>
-          <p className="subtitle">{profile.subtitle}. <b>{profile.goal}</b></p>
+          <p className="subtitle">{profile.subtitle} <b>{profile.goal}</b></p>
           <div className="links">
             <a className="email-button" href={`mailto:${contact.email}`}>Email me</a>
             <ContactLinks />
@@ -56,7 +56,7 @@ export default function Home() {
               <h2>Experience</h2>
               <h3>{store.title}</h3>
               <p>{store.text}</p>
-              <ExternalLink className="store-link" href={store.href}>Visit Store</ExternalLink>
+              <ExternalLink className="store-link" href={store.href}>Visit store</ExternalLink>
               <p className="note">Run through Instagram</p>
             </div>
             <div className="store-pieces">
