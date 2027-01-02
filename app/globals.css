@@ -140,8 +140,11 @@ button.primary:hover { background: #fff; }
 .top-bar-logo { min-width: 95px; font-size: 30px; font-weight: 800; line-height: 44px; letter-spacing: -0.05em; transition: min-width 0.45s var(--ease), opacity 0.16s var(--ease); }
 .squeezed .top-bar-logo { min-width: 44px; }
 .top-bar-links { display: flex; padding: 2px; border: 1px solid transparent; border-radius: var(--radius); transition: background-color 0.45s var(--ease), border-color 0.45s var(--ease); }
-.top-bar-links a { padding: 7px 14px; border-radius: 6px; font-size: 16px; color: var(--soft); }
-.top-bar-links a:hover { color: var(--text); }
+.top-bar-links a { padding: 7px 14px; border-radius: 6px; font-size: 16px; color: var(--soft); transition: color 0.25s var(--ease), background-color 0.25s var(--ease), opacity 0.16s var(--ease); }
+.top-bar-links a:hover, .top-bar-links a[aria-current] { color: var(--text); }
+.top-bar-links a[aria-current] { background: #43474a; }
+.top-bar .email-button { transition: background-color 0.16s var(--ease), scale 0.16s var(--ease), box-shadow 0.25s var(--ease); }
+.top-bar .email-button[aria-current] { box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--good); }
 .squeezed .top-bar-links { border-color: var(--line); background: var(--raised); }
 .top-bar .email-button { min-height: 44px; padding: 0 18px; font-size: 16px; }
 .top-bar-links small, .top-bar-menu { display: none; }
@@ -457,6 +460,7 @@ footer { padding-block: 28px 40px; color: var(--muted); }
   .top-bar .top-bar-links.open { visibility: visible; opacity: 1; clip-path: inset(0 -24px -40px round 16px); translate: 0; transition-duration: 0.06s, 0.4s, 0.4s, 0s; }
   .top-bar-links a { position: relative; display: grid; gap: 2px; padding: 12px; border-radius: 8px; font-size: 22px; line-height: 1.25; letter-spacing: -0.01em; color: var(--text); opacity: 0; translate: 0 -8px; transition: opacity 0.18s var(--ease), translate 0.18s var(--ease), background-color 0.16s var(--ease); }
   .top-bar-links a + a::before { content: ""; position: absolute; inset: 0 12px auto; border-top: 1px solid var(--line); }
+  .top-bar-links a[aria-current] { background: var(--raised); }
   .top-bar-links a:active { background: var(--raised); color: var(--text); }
   .top-bar-links small { display: block; font-size: 14px; font-weight: 400; letter-spacing: 0; color: var(--muted); }
   .top-bar-links.open a { opacity: 1; translate: 0; transition-duration: 0.4s, 0.4s, 0.16s; }

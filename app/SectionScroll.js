@@ -4,12 +4,12 @@ import { useEffect } from "react";
 
 // Same condition as the one-section-per-screen layout in globals.css
 const ONE_PER_SCREEN = "(min-width: 1100px) and (min-height: 600px)";
-const SPEED = 6; // Higher is faster, at 6 a section takes about a second
+const SPEED = 8; // Higher is faster, at 8 a section takes about three quarters of a second
 const SWIPE = 140; // How far to swipe before the page moves on
 const FOLLOW = 0.45; // How much the page follows the fingers before that
 const SWIPE_BACK = 40; // How far to swipe the other way to turn around
 const PAUSE = 160; // Time without a step that ends a swipe
-const MOVE_TIME = 700; // Steps in the same direction don't count again during this time
+const MOVE_TIME = 550; // Steps in the same direction don't count again during this time
 
 const average = (numbers) => numbers.reduce((sum, number) => sum + number, 0) / numbers.length;
 
@@ -31,7 +31,7 @@ function createGlide() {
   }
 
   function step(time) {
-    const seconds = Math.min(0.032, (time - last) / 1000);
+    const seconds = Math.max(0, Math.min(0.032, (time - last) / 1000));
     last = time;
     const distance = position - goal;
     const pull = (velocity + SPEED * distance) * seconds;
