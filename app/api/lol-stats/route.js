@@ -52,6 +52,20 @@ export async function GET() {
 
     const { puuid } = await accountRes.json();
 
+    // Solo/Duo rank. Without it the champions still show.
+    const leagueRes = await fetch(
+      `https://${platform}.api.riotgames.com/lol/league/v4/entries/by-puuid/${puuid}?api_key=${apiKey}`,
+      { next: { revalidate: 3600 } }
+    );
+
+    let ranked = null;
+    if (leagueRes.ok) {
+      const solo = (await leagueRes.json()).find((queue) => queue.queueType === "RANKED_SOLO_5x5");
+      ranked = solo ? describeRank(solo) : { rank: "Unranked" };
+    } else {
+      console.error(`Ranked fetch failed: ${leagueRes.status}`);
+    }
+
     // Top champions by mastery
     const masteryRes = await fetch(
       `https://${platform}.api.riotgames.com/lol/champion-mastery/v4/champion-masteries/by-puuid/${puuid}/top?count=3&api_key=${apiKey}`,
@@ -74,9 +88,22 @@ export async function GET() {
       });
     }
 
-    return Response.json({ topChampions });
+    return Response.json({ ranked, topChampions });
   } catch (error) {
     console.error("Error fetching LoL stats:", error);
     return Response.json({ error: "Failed to fetch stats" }, { status: 500 });
   }
+}
+
+function describeRank({ tier, rank, leaguePoints, wins, losses }) {
+  const name = tier.charAt(0) + tier.slice(1).toLowerCase();
+  const hasDivision = !["MASTER", "GRANDMASTER", "CHALLENGER"].includes(tier);
+  const games = wins + losses;
+  return {
+    rank: hasDivision ? `${name} ${rank}` : name,
+    lp: leaguePoints,
+    winrate: games ? Math.round((wins / games) * 100) : null,
+    wins,
+    losses,
+  };
 }

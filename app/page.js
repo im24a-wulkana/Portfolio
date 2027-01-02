@@ -72,11 +72,22 @@ export default function Home() {
 
         <section className="wrap" id="about" data-map="About">
           <div className="block">
-            <h2>{profile.title}</h2>
             <div className="about">
-              {profile.paragraphs.map((text) => (
-                <p key={text}>{text}</p>
-              ))}
+              <h2>{profile.title}</h2>
+              <dl className="facts">
+                {profile.facts.map((fact) => (
+                  <div key={fact.name}>
+                    <dt>{fact.name}</dt>
+                    <dd>{fact.text}</dd>
+                  </div>
+                ))}
+              </dl>
+              <div className="about-text">
+                {profile.paragraphs.map((text) => (
+                  <p key={text}>{text}</p>
+                ))}
+                <a className="email-button" href={`mailto:${contact.email}`}>Email me</a>
+              </div>
             </div>
             <LiveStats />
           </div>

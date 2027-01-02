@@ -1,5 +1,4 @@
-// Refresh every 5 minutes
-export const revalidate = 300;
+import { unstable_cache } from "next/cache";
 
 // Public ListenBrainz profile, readable without an API key
 const LISTENS_URL = "https://api.listenbrainz.org/1/user/fruit/listens";
@@ -17,8 +16,10 @@ async function getListens(since) {
     url.searchParams.set("count", PAGE_SIZE);
     if (before) url.searchParams.set("max_ts", before);
 
-    const res = await fetch(url, { next: { revalidate: 300 }, signal: AbortSignal.timeout(8000) });
-    if (!res.ok) throw new Error(`ListenBrainz failed (HTTP ${res.status})`);
+    const res = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(8000) });
+    // Under load ListenBrainz sends a browser check as a normal page (HTTP 200) instead of data
+    const isJson = res.headers.get("content-type")?.includes("json");
+    if (!res.ok || !isJson) throw new Error(`ListenBrainz sent no data (HTTP ${res.status})`);
 
     const batch = (await res.json()).payload.listens;
     listens.push(...batch.filter((listen) => listen.listened_at >= since));
@@ -51,22 +52,33 @@ function topThree(items, getKey) {
   return [...counts.values()].sort((a, b) => b.plays - a.plays).slice(0, 3);
 }
 
+async function getStats() {
+  const now = Math.floor(Date.now() / 1000);
+
+  // Quiet week: show the last 30 days instead of an empty card
+  let days = 7;
+  let listens = await getListens(now - days * DAY);
+  if (!listens.length) {
+    days = 30;
+    listens = await getListens(now - days * DAY);
+  }
+
+  const tracks = listens.map(describe);
+  return {
+    days,
+    topArtists: topThree(tracks, (track) => track.artist).map(({ artist }) => ({ name: artist })),
+    topTracks: topThree(tracks, (track) => `${track.artist}|${track.name}`).map(({ artist, name, image }) => ({ artist, name, image })),
+  };
+}
+
+// Refreshes every 15 minutes. If a refresh fails, the last good result stays.
+const getCachedStats = unstable_cache(getStats, ["music-stats"], { revalidate: 900 });
+
 export async function GET() {
   try {
-    const now = Math.floor(Date.now() / 1000);
-    const month = await getListens(now - 30 * DAY);
-    const week = month.filter((listen) => listen.listened_at >= now - 7 * DAY);
-
-    // Quiet week: show the last 30 days instead of an empty card
-    const days = week.length ? 7 : 30;
-    const tracks = (week.length ? week : month).map(describe);
-    if (!tracks.length) return Response.json({ error: "No recent listens" }, { status: 404 });
-
-    return Response.json({
-      days,
-      topArtists: topThree(tracks, (track) => track.artist).map(({ artist }) => ({ name: artist })),
-      topTracks: topThree(tracks, (track) => `${track.artist}|${track.name}`).map(({ artist, name, image }) => ({ artist, name, image })),
-    });
+    const stats = await getCachedStats();
+    if (!stats.topTracks.length) return Response.json({ error: "No recent listens" }, { status: 404 });
+    return Response.json(stats);
   } catch (error) {
     console.error("Error fetching music stats:", error);
     return Response.json({ error: "Failed to fetch stats" }, { status: 500 });

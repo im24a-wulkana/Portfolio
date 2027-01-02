@@ -7,7 +7,7 @@ const schibsted = Schibsted_Grotesk({
 });
 
 const title = "Aaron Wulkan | IMS student and developer in Zürich";
-const description = "IMS student and developer in Zürich. Looking for an internship from 2027.";
+const description = "IMS student and developer in Zürich. Looking for a one-year internship from August 2027.";
 
 // Apps like Instagram and WhatsApp show this when someone sends the link. The picture is app/opengraph-image.png.
 export const metadata = {

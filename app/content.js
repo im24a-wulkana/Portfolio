@@ -9,11 +9,16 @@ export const nav = [
 export const profile = {
   name: "Aaron Wulkan",
   subtitle: "IMS student and developer in Zürich",
-  goal: "Looking for an internship from 2027",
+  goal: "Looking for a one-year internship from August 2027",
   title: "About me",
   paragraphs: [
-    "I'm a 17-year-old developer from Männedorf, Switzerland, and attend IMS Hottingen Zürich. I build web applications, from a tracker for resale profit to a 3D game that runs in the browser.",
-    "I speak German (C2), English (C1) and French (B1). I like building things with other people: Rampaws is a project for two, and I run a clothing store with 2 friends.",
+    "I’m a 17-year-old developer from Männedorf, Switzerland. I build web applications, from a tracker for resale profit to a 3D game that runs in the browser.",
+    "I like building things with other people: I built Rampaws with a teammate, and I run a clothing store with two friends.",
+  ],
+  facts: [
+    { name: "Looking for", text: "One-year internship in the Zürich area, from August 2027" },
+    { name: "School", text: "IMS (Informatikmittelschule) Hottingen, Zürich" },
+    { name: "Languages", text: "German (C2), English (C1), French (B1)" },
   ],
 };
 
