@@ -25,7 +25,8 @@ export default function SectionScroll() {
       // The mouse belongs to the game during a fight
       if (document.pointerLockElement) return event.preventDefault();
 
-      const now = performance.now();
+      // When the swipe happened, not when the page got to it: loading the game can hold the page up
+      const now = event.timeStamp;
       const down = event.deltaY > 0;
       const size = Math.abs(event.deltaY) * (event.deltaMode === 1 ? 33 : 1);
       const moving = now - movedAt < MOVE_TIME;
