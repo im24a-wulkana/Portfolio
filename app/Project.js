@@ -5,11 +5,12 @@ export function ExternalLink({ children, ...props }) {
 }
 
 // Title, text and links of a project next to how it was built, then its small playable preview
-export default function Project({ project, children }) {
+export default function Project({ project, intro, children }) {
   const { name, summary, live, repo, stack, points, note, touchNote } = project;
 
   return (
     <section className="wrap project" data-map={name}>
+      {intro && <p className="minis-intro">{intro}</p>}
       <div className="project-head">
         <div>
           <h3>{name}</h3>

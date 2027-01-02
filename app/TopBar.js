@@ -38,7 +38,7 @@ export default function TopBar() {
 
   return (
     <nav className={scrolled || open ? "top-bar squeezed" : "top-bar"} aria-label="Primary" ref={bar}>
-      <a className="top-bar-name" href="#profile" onClick={close}>{profile.name}</a>
+      <a className="top-bar-logo" href="#profile" aria-label={`${profile.name}, to the top`} onClick={close}>aw</a>
       <div className={open ? "top-bar-links open" : "top-bar-links"} id="top-bar-links">
         {nav.map((item) => (
           <a key={item.href} href={item.href} onClick={close}>{item.label}<small>{item.hint}</small></a>

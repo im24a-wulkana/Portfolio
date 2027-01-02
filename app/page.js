@@ -2,6 +2,7 @@ import Image from "next/image";
 import { contact, minisIntro, profile, projects, skills, store } from "./content";
 import LiveStats from "./LiveStats";
 import Project, { ExternalLink } from "./Project";
+import SectionScroll from "./SectionScroll";
 import TopBar from "./TopBar";
 import ChoerblidleMini from "./minis/ChoerblidleMini";
 import OneRailMini from "./minis/OneRailMini";
@@ -24,6 +25,7 @@ export default function Home() {
     <>
       <header className="wrap" id="profile" data-map="Profile">
         <TopBar />
+        <SectionScroll />
         <div className="hero">
           <h1>{profile.name}</h1>
           <p className="subtitle">{profile.subtitle} <b>{profile.goal}</b></p>
@@ -37,10 +39,7 @@ export default function Home() {
       <main>
         <div id="projects">
           <h2 className="sr-only">Projects</h2>
-          <div className="wrap">
-            <p className="minis-intro">{minisIntro}</p>
-          </div>
-          <Project project={projects.vitrine}><VitrineMini /></Project>
+          <Project project={projects.vitrine} intro={minisIntro}><VitrineMini /></Project>
           <Project project={projects.onerail}><OneRailMini /></Project>
           <Project project={projects.rampaws}><RampawsMini /></Project>
           <Project project={projects.choerblidle}><ChoerblidleMini /></Project>
