@@ -1,9 +1,9 @@
+// The hints only show in the menu on phones
 export const nav = [
-  { label: "Projects", href: "#projects" },
-  { label: "Experience", href: "#experience" },
-  { label: "About", href: "#about" },
-  { label: "Skills", href: "#skills" },
-  { label: "Contact", href: "#contact" },
+  { label: "Projects", href: "#projects", hint: "Vitrine, OneRail, Rampaws and more" },
+  { label: "Experience", href: "#experience", hint: "Clothing store with two friends" },
+  { label: "About", href: "#about", hint: "Internship, school and languages" },
+  { label: "Skills", href: "#skills", hint: "Languages, frameworks, certificates" },
 ];
 
 export const profile = {

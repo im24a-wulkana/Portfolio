@@ -1,7 +1,8 @@
 import Image from "next/image";
-import { contact, minisIntro, nav, profile, projects, skills, store } from "./content";
+import { contact, minisIntro, profile, projects, skills, store } from "./content";
 import LiveStats from "./LiveStats";
 import Project, { ExternalLink } from "./Project";
+import TopBar from "./TopBar";
 import ChoerblidleMini from "./minis/ChoerblidleMini";
 import OneRailMini from "./minis/OneRailMini";
 import PortfolioMini from "./minis/PortfolioMini";
@@ -22,11 +23,7 @@ export default function Home() {
   return (
     <>
       <header className="wrap" id="profile" data-map="Profile">
-        <nav aria-label="Primary">
-          {nav.map((item) => (
-            <a key={item.href} href={item.href}>{item.label}</a>
-          ))}
-        </nav>
+        <TopBar />
         <div className="hero">
           <h1>{profile.name}</h1>
           <p className="subtitle">{profile.subtitle} <b>{profile.goal}</b></p>
